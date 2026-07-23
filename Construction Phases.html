@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PT EBA KARYA MANDIRI — The Build</title>
+<meta name="description" content="PT EBA KARYA MANDIRI — Engineering, Build & Contractor. From engineering design to construction and handover across Indonesia.">
+<meta name="theme-color" content="#393c41">
+<meta property="og:type" content="website">
+<meta property="og:title" content="PT EBA KARYA MANDIRI — Engineering · Build · Contractor">
+<meta property="og:description" content="From engineering design to construction and handover — one certified team, on time and within budget.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23393c41'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23B6FF3C'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script type="importmap">
+{ "imports": { "three": "https://unpkg.com/three@0.184.0/build/three.module.js" } }
+</script>
+<script src="./image-slot.js"></script>
+<style>
+  :root{--acc:#B6FF3C;--bg:#45484d;--ink:#F4F5F3;--muted:#d6d8d2}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:Archivo,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  ::selection{background:var(--acc);color:#0B0C0E}
+  a{color:var(--acc);text-decoration:none}
+  a:hover{color:#d6ff96}
+  button{font-family:inherit}
+  :focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+  .frost{backdrop-filter:blur(14px) saturate(1.25);-webkit-backdrop-filter:blur(14px) saturate(1.25)}
+  @keyframes pulse{0%{transform:scale(1);opacity:.7}70%{transform:scale(2.6);opacity:0}100%{opacity:0}}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
+
+  #bg{position:fixed;inset:0;z-index:0;background:radial-gradient(120% 90% at 50% 38%,#676b71 0%,#4d5055 46%,#393c41 100%)}
+  #diorama-canvas{position:fixed;inset:0;width:100vw;height:100vh;z-index:1;pointer-events:none;display:block}
+  #vignette{position:fixed;inset:0;z-index:2;pointer-events:none;background:radial-gradient(circle at 50% 42%,transparent 44%,rgba(28,30,33,.4) 78%,rgba(28,30,33,.82) 100%)}
+
+  header{position:fixed;top:0;left:0;right:0;height:60px;z-index:40;display:flex;align-items:center;justify-content:space-between;padding:0 24px;background:rgba(58,61,66,.55);border-bottom:1px solid rgba(255,255,255,.12)}
+  .wm{display:flex;align-items:center;gap:10px}
+  .wm-dot{width:9px;height:9px;background:var(--acc);border-radius:50%;box-shadow:0 0 10px var(--acc);flex-shrink:0}
+  .wm-logo{height:26px;width:auto;display:block;flex-shrink:0}
+  .wm-name{font-size:13px;font-weight:700;letter-spacing:.18em}
+  .nav-right{display:flex;align-items:center;gap:14px}
+  #pill{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--acc);color:#e9ffce;font-size:12px;letter-spacing:.04em;padding:6px 14px;border-radius:999px;background:rgba(182,255,60,.06);white-space:nowrap}
+  #about-link{background:none;border:none;color:#cfd3cc;font-size:13px;letter-spacing:.04em;cursor:pointer;padding:6px;white-space:nowrap}
+  #about-link:hover{color:#fff}
+  #burger{display:flex;flex-direction:column;gap:4px;align-items:flex-end;background:none;border:none;cursor:pointer;padding:8px 2px}
+  #burger span{width:20px;height:2px;background:var(--ink)}
+  #burger span:last-child{width:14px}
+  #barTrack{position:fixed;top:60px;left:0;right:0;height:2px;z-index:40;background:rgba(255,255,255,.06)}
+  #scrollBar{height:100%;width:0;background:var(--acc)}
+
+  #lang{display:flex;border:1px solid rgba(255,255,255,.22);border-radius:999px;overflow:hidden}
+  #lang button{background:none;border:none;color:#e2e4de;font-size:11px;font-weight:600;letter-spacing:.08em;padding:6px 11px;cursor:pointer}
+  #lang button.active{background:var(--acc);color:#1a1c1f}
+  #menu{position:fixed;top:72px;right:24px;z-index:41;width:290px;background:rgba(52,55,60,.95);border:1px solid rgba(255,255,255,.14);display:none}
+  #menu.open{display:block}
+  #menu .mhead{font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:#8a8f88;padding:16px 16px 8px}
+  #menu button{display:block;width:100%;text-align:left;background:none;border:none;border-top:1px solid rgba(255,255,255,.07);color:#e7e9e4;font-size:14px;letter-spacing:.02em;padding:13px 16px;cursor:pointer}
+  #menu button:hover{background:rgba(182,255,60,.06)}
+  #menu .mabout{color:var(--acc);font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:15px 16px}
+
+  #dots{position:fixed;right:28px;top:50%;transform:translateY(-50%);z-index:25;display:flex;flex-direction:column;gap:16px}
+  .phase-dot{width:10px;height:10px;border-radius:50%;background:none;border:1.5px solid rgba(255,255,255,.32);padding:0;cursor:pointer;transition:all .3s ease}
+  .phase-dot:hover{border-color:var(--acc)}
+  .phase-dot.active{background:var(--acc);border-color:var(--acc);box-shadow:0 0 10px rgba(182,255,60,.6)}
+
+  #captionPanel{position:fixed;right:88px;top:50%;transform:translateY(-50%);width:360px;height:300px;z-index:20;pointer-events:none}
+  .caption{position:absolute;inset:0;opacity:0;transform:translateY(12px);transition:opacity .7s ease,transform .7s ease;pointer-events:none}
+  .caption.active{opacity:1;transform:none;pointer-events:auto}
+  .cap-kicker{font-size:12px;letter-spacing:.28em;color:var(--acc);text-transform:uppercase;margin-bottom:14px}
+  .cap-title{font-size:30px;line-height:1.04;font-weight:700;letter-spacing:-.01em;margin:0 0 14px;text-wrap:balance}
+  .cap-body{font-size:15px;line-height:1.55;color:var(--muted);margin:0 0 20px;text-wrap:pretty}
+  .cap-tags{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+  .cap-tags li{display:flex;align-items:center;gap:10px;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:#cfd3cc}
+  .cap-tags li span{width:6px;height:6px;background:var(--acc);border-radius:50%;flex-shrink:0}
+
+  #pins{position:fixed;inset:0;z-index:30;pointer-events:none}
+  .pin{position:absolute;top:0;left:0;opacity:0;pointer-events:none;transition:opacity .55s ease;will-change:transform;background:none;border:none;padding:0;cursor:pointer}
+  .pin.active{opacity:1;pointer-events:auto}
+  .pin-dot{position:absolute;left:0;top:0;width:12px;height:12px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 4px rgba(182,255,60,.16),0 0 12px rgba(182,255,60,.55)}
+  .pin-dot::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:1px solid var(--acc);animation:pulse 2.4s ease-out infinite}
+  .pin-line{position:absolute;left:6px;top:6px;width:56px;height:1px;background:linear-gradient(90deg,var(--acc),rgba(182,255,60,.15));transform-origin:left center;transform:rotate(-30deg)}
+  .pin-label{position:absolute;left:52px;top:-34px;white-space:nowrap;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);background:rgba(16,18,21,.82);border:1px solid rgba(182,255,60,.35);padding:6px 10px;backdrop-filter:blur(6px)}
+  .pin-label b{font-weight:700;color:var(--acc)}
+
+  #scrollHint{position:fixed;bottom:22px;left:26px;z-index:35;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:#8a8f88;transition:opacity .5s;pointer-events:none}
+  #scrollHint span{display:inline-block;margin-left:6px;animation:bob 1.6s ease-in-out infinite}
+  #nextPill{position:fixed;bottom:24px;right:26px;z-index:40;background:var(--acc);color:#0B0C0E;font-weight:700;font-size:13px;letter-spacing:.02em;border:none;padding:13px 20px;border-radius:999px;cursor:pointer;box-shadow:0 8px 30px rgba(182,255,60,.25)}
+  #pins,#captionPanel,#dots,#nextPill{transition:opacity .4s ease}
+  body.past-diorama #pins,body.past-diorama #captionPanel,body.past-diorama #dots,body.past-diorama #nextPill,body.past-diorama #scrollHint,body.past-diorama #playBtn{opacity:0!important;pointer-events:none}
+
+  main{position:relative;z-index:5}
+  .phase-sec{height:100vh}
+  #hero{display:flex;align-items:center;padding:0 24px}
+  #hero .inner{max-width:560px}
+  .hero-kicker{font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:var(--acc);margin-bottom:22px}
+  .hero-h1{font-size:clamp(38px,6.2vw,78px);line-height:.98;font-weight:800;letter-spacing:-.025em;margin:0 0 22px;text-wrap:balance}
+  .hero-sub{font-size:clamp(15px,1.6vw,19px);line-height:1.5;color:var(--muted);max-width:440px;margin:0;text-wrap:pretty}
+
+  footer{position:relative;z-index:6;background:#3a3d42;border-top:1px solid rgba(255,255,255,.12);padding:120px 24px 48px}
+  footer .inner{max-width:1000px}
+  .f-kicker{font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:var(--acc);margin-bottom:26px}
+  .f-h2{font-size:clamp(40px,7vw,96px);line-height:.95;font-weight:800;letter-spacing:-.025em;margin:0 0 30px;text-wrap:balance}
+  .f-sub{font-size:19px;line-height:1.5;color:var(--muted);max-width:520px;margin:0 0 40px;text-wrap:pretty}
+  .f-cta{display:inline-flex;align-items:center;gap:10px;background:var(--acc);color:#0B0C0E;font-weight:700;font-size:15px;padding:16px 26px;border-radius:999px}
+  .f-meta{display:flex;flex-wrap:wrap;gap:28px;align-items:center;margin-top:64px;padding-top:28px;border-top:1px solid rgba(255,255,255,.08);font-size:13px;color:#8a8f88;letter-spacing:.04em}
+  .f-meta .sp{margin-left:auto}
+
+  #projects{position:relative;z-index:6;background:#3a3d42;padding:110px 24px 44px}
+  #projects .inner{max-width:1100px;margin:0 auto}
+  .proj-kicker{font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:var(--acc);margin-bottom:22px}
+  .proj-h2{font-size:clamp(30px,4.5vw,52px);line-height:1;font-weight:800;letter-spacing:-.02em;margin:0 0 40px;text-wrap:balance}
+  #projGrid{display:grid;grid-template-columns:repeat(3,1fr);border-top:2px solid rgba(255,255,255,.16)}
+  .proj-card{padding:26px 24px 32px;border-bottom:2px solid rgba(255,255,255,.16);border-right:1px solid rgba(255,255,255,.12)}
+  .proj-num{color:var(--acc);font-size:13px;font-weight:700;letter-spacing:.18em;margin-bottom:18px}
+  .proj-loc{font-size:19px;font-weight:700;letter-spacing:-.01em;margin:0 0 6px}
+  .proj-scope{font-size:13px;color:var(--muted);letter-spacing:.02em}
+  @media (max-width:1024px){#projGrid{grid-template-columns:repeat(2,1fr)}}
+  @media (max-width:620px){#projGrid{grid-template-columns:1fr}}
+  #projects .proj-card{cursor:pointer;transition:background .25s ease}
+  #projects .proj-card:hover{background:rgba(182,255,60,.07)}
+  #loader{position:fixed;inset:0;z-index:90;background:#393c41;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:opacity .5s ease}
+  #loader .l-mark{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;letter-spacing:.18em;color:var(--ink)}
+  #loader .l-dot{width:9px;height:9px;border-radius:50%;background:var(--acc);box-shadow:0 0 10px var(--acc);animation:pulse 1.6s ease-out infinite}
+  #loader .l-sub{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:#9aa0a6}
+  #playBtn{position:fixed;left:26px;bottom:58px;z-index:35;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);color:var(--ink);font-size:11px;cursor:pointer;transition:all .3s;display:flex;align-items:center;justify-content:center}
+  #playBtn:hover{background:var(--acc);color:#1a1c1f;border-color:var(--acc)}
+  #services{position:relative;z-index:6;background:#41444a;padding:110px 24px 60px}
+  #services .inner{max-width:1100px;margin:0 auto}
+  .svc-kicker{font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:var(--acc);margin-bottom:22px}
+  .svc-h2{font-size:clamp(30px,4.5vw,52px);line-height:1;font-weight:800;letter-spacing:-.02em;margin:0 0 44px;text-wrap:balance}
+  #svcGrid{display:grid;grid-template-columns:repeat(3,1fr);border-top:2px solid rgba(255,255,255,.16)}
+  .svc-card{padding:28px 26px 34px;border-bottom:2px solid rgba(255,255,255,.16);border-right:1px solid rgba(255,255,255,.12)}
+  .svc-num{color:var(--acc);font-size:13px;font-weight:700;letter-spacing:.18em;margin-bottom:20px}
+  .svc-title{font-size:20px;font-weight:700;letter-spacing:-.01em;margin:0 0 12px;line-height:1.15;text-wrap:balance}
+  .svc-body{font-size:14px;line-height:1.6;color:var(--muted);margin:0}
+  .svc-strip{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:48px}
+  .strip-label{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#9aa0a6;margin-bottom:16px}
+  .chips{display:flex;flex-wrap:wrap;gap:10px}
+  .chip{font-size:12px;letter-spacing:.04em;color:var(--ink);border:1px solid rgba(255,255,255,.22);padding:8px 14px}
+  #waForm{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:0 0 8px}
+  #waForm input,#waForm select{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.2);color:var(--ink);font-family:inherit;font-size:14px;padding:14px 16px;min-width:180px}
+  #waForm input::placeholder{color:#9aa0a6}
+  #waForm select{cursor:pointer}
+  #waForm .f-cta{border:none;cursor:pointer}
+  @media (max-width:1024px){#svcGrid{grid-template-columns:1fr}.svc-strip{grid-template-columns:1fr;gap:28px}}
+  #lightbox{position:fixed;inset:0;z-index:70;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:rgba(18,20,23,.94);padding:64px 24px;backdrop-filter:blur(6px)}
+  #lightbox.open{display:flex}
+  #lbStage{position:relative;width:min(88vw,1100px);height:min(72vh,700px)}
+  .lb-slide{position:absolute;inset:0;display:none}
+  .lb-slide.active{display:block}
+  #lbCap{color:var(--ink);font-size:14px;letter-spacing:.06em;text-transform:uppercase}
+  #lbCap b{color:var(--acc);font-weight:700;margin-right:12px}
+  #lightbox .lb-btn{position:absolute;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);color:var(--ink);width:46px;height:46px;border-radius:50%;font-size:22px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  #lightbox .lb-btn:hover{background:var(--acc);color:#1a1c1f;border-color:var(--acc)}
+  #lbClose{top:20px;right:24px}
+  #lbPrev{left:24px;top:50%;transform:translateY(-50%)}
+  #lbNext{right:24px;top:50%;transform:translateY(-50%)}
+  body.lb-open{overflow:hidden}
+  #backdrop{position:fixed;inset:0;z-index:60;background:rgba(28,30,33,.74);display:none;align-items:center;justify-content:center;padding:24px}
+  #backdrop.open{display:flex}
+  #dialog{max-width:520px;background:#4a4d52;border:1px solid rgba(255,255,255,.16);padding:40px}
+  #dialog .dk{font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:var(--acc);margin-bottom:18px}
+  #dialog h3{font-size:26px;font-weight:700;letter-spacing:-.01em;margin:0 0 18px;line-height:1.1}
+  #dialog p{font-size:15px;line-height:1.6;color:var(--muted);margin:0 0 14px}
+  #dialog .dbtn{background:var(--acc);color:#0B0C0E;font-weight:700;border:none;padding:12px 22px;border-radius:999px;cursor:pointer;margin-top:12px}
+
+  @media (max-width:1024px){
+    #pins{display:none}
+    #dots{right:14px;gap:12px}
+    #captionPanel{right:0;left:0;top:auto;bottom:0;transform:none;width:auto;height:auto;padding:26px 118px 30px 22px;background:linear-gradient(to top,rgba(11,12,14,.97) 55%,rgba(11,12,14,0))}
+    .caption{position:relative;inset:auto;transform:none}
+    .caption:not(.active){display:none}
+    .cap-title{font-size:23px}
+    .wm-name{font-size:11px;letter-spacing:.12em}
+    #about-link{display:none}
+    #scrollHint{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .pin-dot::after{display:none}
+    #scrollHint span{animation:none}
+    .caption{transition:opacity .01s}
+  }
+</style>
+</head>
+<body>
+  <div id="loader"><img src="https://lh3.googleusercontent.com/d/11P7eR8PE1oDTmkiBAUffaxUjD4omah-Y" alt="EBA" style="height:64px;width:auto" onerror="this.style.display='none'"><div class="l-sub">Loading</div></div>
+  <div id="bg"></div>
+  <canvas id="diorama-canvas"></canvas>
+  <div id="vignette"></div>
+
+  <header class="frost">
+    <div class="wm"><img class="wm-logo" src="https://lh3.googleusercontent.com/d/11P7eR8PE1oDTmkiBAUffaxUjD4omah-Y" alt="EBA" onerror="this.style.display='none'"><span class="wm-name">PT EBA KARYA MANDIRI</span></div>
+    <div class="nav-right">
+      <span id="pill">1 · Site Preparation</span>
+      <div id="lang"><button data-lang="en" class="active" type="button">EN</button><button data-lang="id" type="button">ID</button></div>
+      <button id="about-link" type="button">What we build</button>
+      <button id="burger" type="button" aria-label="Menu"><span></span><span></span><span></span></button>
+    </div>
+  </header>
+  <div id="barTrack"><div id="scrollBar"></div></div>
+
+  <nav id="menu" aria-label="Phases"><div class="mhead">The five phases</div><div id="menuItems"></div></nav>
+
+  <nav id="dots" aria-label="Construction phases"></nav>
+  <aside id="captionPanel"></aside>
+  <div id="pins"></div>
+
+  <div id="scrollHint">Scroll to explore <span>↓</span></div>
+  <button id="playBtn" type="button" aria-label="Play walkthrough">▶</button>
+  <button id="nextPill" type="button">Scroll to phase 2 ↓</button>
+
+  <main>
+    <section class="phase-sec" id="hero">
+      <div class="inner">
+        <div class="hero-kicker">General Contractor · Jakarta</div>
+        <h1 class="hero-h1">We build the places your business runs on.</h1>
+        <p class="hero-sub">From a graded lot to grand opening — one team, one timeline, one point of accountability.</p>
+      </div>
+    </section>
+    <section class="phase-sec"></section>
+    <section class="phase-sec"></section>
+    <section class="phase-sec"></section>
+    <section class="phase-sec"></section>
+  </main>
+
+  <section id="services">
+    <div class="inner">
+      <div class="svc-kicker">How we deliver</div>
+      <h2 class="svc-h2">Three disciplined stages</h2>
+      <div id="svcGrid"></div>
+      <div class="svc-strip">
+        <div><div class="strip-label" id="toolsLabel">Engineering toolkit</div><div class="chips" id="toolsChips"></div></div>
+        <div><div class="strip-label" id="commitLabel">Key commitments</div><div class="chips" id="commitChips"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="projects">
+    <div class="inner">
+      <div class="proj-kicker">Real world, real data</div>
+      <h2 class="proj-h2">Selected work</h2>
+      <div id="projGrid"></div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="inner">
+      <div class="f-kicker">Let's build</div>
+      <h2 class="f-h2">Ready to break ground?</h2>
+      <p class="f-sub">Tell us about your site. We'll return a phased plan, a schedule and a fixed scope — one team accountable from graded lot to grand opening.</p>
+      <a class="f-cta" href="https://wa.me/628561217007" target="_blank" rel="noopener" style="display:none">Chat on WhatsApp →</a>
+      <form id="waForm">
+        <input id="fName" type="text" placeholder="Name" aria-label="Name">
+        <input id="fCompany" type="text" placeholder="Company (optional)" aria-label="Company">
+        <select id="fType" aria-label="Project type"><option>Infrastructure</option><option>MEP</option><option>Civil</option></select>
+        <button type="submit" class="f-cta" id="fSend">Chat on WhatsApp →</button>
+      </form>
+      <div class="f-meta"><span>info@pt-eba.com</span><span>WhatsApp +62 856-1217-007</span><span>Jakarta, Indonesia</span><span class="sp">© 2026 PT EBA KARYA MANDIRI</span></div>
+    </div>
+  </footer>
+
+  <div id="backdrop">
+    <div id="dialog">
+      <div class="dk">What we build</div>
+      <h3>Commercial &amp; industrial construction, delivered as one accountable package.</h3>
+      <p>PT EBA KARYA MANDIRI is a design-build general contractor delivering offices, warehouses and light-industrial facilities across Indonesia. We take a project from a graded lot to a fully operational building — foundations, structure, envelope, MEP and fit-out — under a single schedule and a single point of contact.</p>
+      <p>This page follows the five phases every project moves through. Scroll to walk the build.</p>
+      <button class="dbtn" type="button" id="dialog-close">Got it</button>
+    </div>
+  </div>
+  <div id="lightbox" aria-hidden="true" role="dialog" aria-modal="true">
+    <button class="lb-btn" id="lbClose" type="button" aria-label="Close">×</button>
+    <button class="lb-btn" id="lbPrev" type="button" aria-label="Previous">‹</button>
+    <div id="lbStage"></div>
+    <button class="lb-btn" id="lbNext" type="button" aria-label="Next">›</button>
+    <div id="lbCap"></div>
+  </div>
+
+<script type="module">
+import * as THREE from 'three';
+
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const N=5;
+
+let lang='en',T;
+const LANG={
+  en:{
+    navBuild:'What we do',menuHead:'The five phases',menuAbout:'What we do →',
+    heroKicker:'Engineering · Build · Contractor · Jakarta',
+    heroH1:'We engineer, build and deliver — with absolute precision.',
+    heroSub:'Real impact, built through bold ideas and disciplined delivery — from engineering design through to handover.',
+    scrollHint:'Scroll to explore',phaseWord:'Phase',
+    ctaNext:'Scroll to phase {n} ↓',ctaStart:'Start your project →',
+    footerKicker:'Discuss your project',footerH2:'Build your vision with absolute precision and quality.',
+    footerSub:'Tell us about your project. From engineering design to construction and handover, one certified team delivers on time and within budget.',
+    footerCta:'Chat on WhatsApp →',
+    dlgKicker:'What we do',
+    dlgH3:'Engineering, build and contractor solutions — delivered end to end.',
+    dlgP1:'We take every project through three disciplined stages: engineering planning & design (structural calculation, 3D/BIM modelling and MEP design); construction management & execution by certified professionals using SNI-standard materials under strict HSE supervision; and project supervision & handover, with thorough final inspections and post-construction maintenance guarantees.',
+    dlgP2:'Tooling spans Revit, Dialux and full engineering calculation. Selected work includes LEMIGAS Gresik and LEMIGAS Jakarta. Talk to us at info@pt-eba.com.',
+    dlgClose:'Got it',
+    projKicker:'Real world, real data',projH2:'Selected work',
+    projects:['Installation — Utility Pole','Installation — Laboratory','Installation — Additional Transformer','Installation — Additional Electrical Panel','Installation — Laboratory','Installation — Hydrant System'],
+    svcKicker:'How we deliver',svcH2:'Three disciplined stages',
+    services:[
+      {n:'01',t:'Engineering Planning & Design',b:'Precise structural calculation, 3D/BIM modelling and MEP system design — every blueprint technically mature, safe and efficient before construction begins.'},
+      {n:'02',t:'Construction Management & Execution',b:'On-site construction by certified professionals, using SNI-standard materials under strict HSE supervision to protect structural quality.'},
+      {n:'03',t:'Project Supervision & Handover',b:'Thorough final inspections, on-time delivery with full transparency, and periodic post-construction maintenance guarantees.'},
+    ],
+    toolsLabel:'Engineering toolkit',tools:['Revit','Dialux','BIM Coordination','Engineering Calculation'],
+    commitLabel:'Key commitments',commits:['Full transparency','On-time & within budget','SNI-standard materials','Strict HSE supervision'],
+    formName:'Name',formCompany:'Company (optional)',formSend:'Chat on WhatsApp →',
+    phases:[
+      {n:'01',t:'Site Preparation',b:'Grading, survey control and site logistics are locked before a single footing is poured — the groundwork for a build that stays on schedule.',tags:['Survey & Grading','Site Access']},
+      {n:'02',t:'Foundations & Mobilization',b:'Footings and slab go in as major equipment and materials arrive. Coordinated deliveries keep the critical path moving.',tags:['Reinforced Foundations','Equipment Delivery']},
+      {n:'03',t:'Structural Steel',b:'The frame rises. Tower crane and structural steel erected to millimetre tolerances, floor by floor.',tags:['Steel Frame Erection','Tower Crane']},
+      {n:'04',t:'Envelope & Cladding',b:'Facade, glazing and roofing seal the building — turning raw structure into a weather-tight, energy-efficient envelope.',tags:['Curtain-Wall Cladding','Roof & MEP']},
+      {n:'05',t:'Handover',b:'A finished, operational headquarters — landscaped, parked and fitted out, delivered ready for day one.',tags:['Landscaping & Parking','Ready for Occupancy']},
+    ],
+  },
+  id:{
+    navBuild:'Yang kami kerjakan',menuHead:'Lima fase',menuAbout:'Yang kami kerjakan →',
+    heroKicker:'Engineering · Build · Contractor · Jakarta',
+    heroH1:'Kami merancang, membangun, dan menyerahkan — dengan presisi mutlak.',
+    heroSub:'Dampak nyata, dibangun lewat ide berani dan pelaksanaan disiplin — dari desain rekayasa hingga serah terima.',
+    scrollHint:'Gulir untuk menjelajah',phaseWord:'Fase',
+    ctaNext:'Gulir ke fase {n} ↓',ctaStart:'Mulai proyek Anda →',
+    footerKicker:'Diskusikan proyek Anda',footerH2:'Wujudkan visi Anda dengan presisi dan kualitas mutlak.',
+    footerSub:'Ceritakan proyek Anda. Dari desain rekayasa hingga konstruksi dan serah terima, satu tim bersertifikat menyelesaikan tepat waktu dan sesuai anggaran.',
+    footerCta:'Chat via WhatsApp →',
+    dlgKicker:'Yang kami kerjakan',
+    dlgH3:'Solusi engineering, build, dan contractor — dikerjakan menyeluruh.',
+    dlgP1:'Setiap proyek kami lalui dalam tiga tahap disiplin: perencanaan & desain rekayasa (perhitungan struktur, pemodelan 3D/BIM, dan desain MEP); manajemen & pelaksanaan konstruksi oleh profesional bersertifikat dengan material berstandar SNI di bawah pengawasan HSE ketat; serta pengawasan proyek & serah terima, dengan inspeksi akhir menyeluruh dan garansi pemeliharaan pascakonstruksi.',
+    dlgP2:'Perangkat kami meliputi Revit, Dialux, dan perhitungan rekayasa lengkap. Sebagian pekerjaan mencakup LEMIGAS Gresik dan LEMIGAS Jakarta. Hubungi kami di info@pt-eba.com.',
+    dlgClose:'Mengerti',
+    projKicker:'Dunia nyata, data nyata',projH2:'Proyek terpilih',
+    projects:['Pemasangan — Tiang Utilitas','Pemasangan — Laboratorium','Pemasangan — Trafo Tambahan','Pemasangan — Panel Listrik Tambahan','Pemasangan — Laboratorium','Pemasangan — Sistem Hidran'],
+    svcKicker:'Cara kami mengerjakan',svcH2:'Tiga tahap yang disiplin',
+    services:[
+      {n:'01',t:'Perencanaan & Desain Rekayasa',b:'Perhitungan struktur presisi, pemodelan 3D/BIM, dan desain sistem MEP — setiap gambar kerja matang secara teknis, aman, dan efisien sebelum konstruksi dimulai.'},
+      {n:'02',t:'Manajemen & Pelaksanaan Konstruksi',b:'Konstruksi di lapangan oleh profesional bersertifikat, memakai material berstandar SNI di bawah pengawasan HSE ketat untuk menjaga kualitas struktur.'},
+      {n:'03',t:'Pengawasan Proyek & Serah Terima',b:'Inspeksi akhir menyeluruh, penyerahan tepat waktu dengan transparansi penuh, dan garansi pemeliharaan pascakonstruksi berkala.'},
+    ],
+    toolsLabel:'Perangkat rekayasa',tools:['Revit','Dialux','Koordinasi BIM','Perhitungan Rekayasa'],
+    commitLabel:'Komitmen utama',commits:['Transparansi penuh','Tepat waktu & sesuai anggaran','Material berstandar SNI','Pengawasan HSE ketat'],
+    formName:'Nama',formCompany:'Perusahaan (opsional)',formSend:'Chat via WhatsApp →',
+    phases:[
+      {n:'01',t:'Persiapan Lahan',b:'Perataan tanah, kontrol survei, dan logistik lokasi dikunci sebelum satu pondasi pun dituang — fondasi agar proyek tetap sesuai jadwal.',tags:['Survei & Perataan','Akses Lokasi']},
+      {n:'02',t:'Pondasi & Mobilisasi',b:'Pondasi telapak dan pelat dipasang saat alat berat dan material tiba. Pengiriman terkoordinasi menjaga jalur kritis tetap bergerak.',tags:['Pondasi Bertulang','Pengiriman Alat']},
+      {n:'03',t:'Rangka Baja',b:'Rangka mulai naik. Tower crane dan baja struktural didirikan dengan toleransi milimeter, lantai demi lantai.',tags:['Pendirian Rangka Baja','Tower Crane']},
+      {n:'04',t:'Selubung & Fasad',b:'Fasad, kaca, dan atap menyegel bangunan — mengubah struktur mentah menjadi selubung kedap cuaca dan hemat energi.',tags:['Fasad Curtain-Wall','Atap & MEP']},
+      {n:'05',t:'Serah Terima',b:'Kantor pusat yang selesai dan operasional — lengkap dengan lanskap, parkir, dan interior, siap untuk hari pertama.',tags:['Lanskap & Parkir','Siap Dihuni']},
+    ],
+  },
+};
+let PHASES=LANG.en.phases;
+const PINDEF=[
+  {k:'survey',p:0,n:'01',l:'Survey & Grading'},
+  {k:'access',p:0,n:'02',l:'Site Access'},
+  {k:'found',p:1,n:'01',l:'Reinforced Foundations'},
+  {k:'deliver',p:1,n:'02',l:'Equipment Delivery'},
+  {k:'steel',p:2,n:'01',l:'Steel Frame Erection'},
+  {k:'crane',p:2,n:'02',l:'Tower Crane'},
+  {k:'clad',p:3,n:'01',l:'Curtain-Wall Cladding'},
+  {k:'roof',p:3,n:'02',l:'Roof & MEP'},
+  {k:'land',p:4,n:'01',l:'Landscaping & Parking'},
+  {k:'ready',p:4,n:'02',l:'Ready for Occupancy'},
+];
+
+/* ---------- build DOM (captions, pins, dots, menu) ---------- */
+const capPanel=document.getElementById('captionPanel');
+PHASES.forEach((c,i)=>{
+  const d=document.createElement('div');d.className='caption';d.dataset.cap=i;
+  d.innerHTML=`<div class="cap-kicker">Phase ${c.n}</div><h2 class="cap-title">${c.t}</h2><p class="cap-body">${c.b}</p><ul class="cap-tags"><li><span></span>${c.tags[0]}</li><li><span></span>${c.tags[1]}</li></ul>`;
+  capPanel.appendChild(d);
+});
+const pinsWrap=document.getElementById('pins');
+PINDEF.forEach(p=>{
+  const b=document.createElement('button');b.className='pin';b.type='button';b.dataset.pin=p.k;b.dataset.pinphase=p.p;b.dataset.pinN=(+p.n-1);b.setAttribute('aria-label',p.l);
+  b.innerHTML=`<span class="pin-dot"></span><span class="pin-line"></span><span class="pin-label"><b>${p.n}</b> ${p.l}</span>`;
+  b.addEventListener('click',()=>scrollToPhase(p.p));
+  pinsWrap.appendChild(b);
+});
+const dotsWrap=document.getElementById('dots');
+PHASES.forEach((c,i)=>{
+  const b=document.createElement('button');b.className='phase-dot';b.type='button';b.dataset.dot=i;b.setAttribute('aria-label','Go to phase '+(i+1));
+  b.addEventListener('click',()=>scrollToPhase(i));
+  dotsWrap.appendChild(b);
+});
+const menuItems=document.getElementById('menuItems');
+PHASES.forEach((c,i)=>{
+  const b=document.createElement('button');b.type='button';b.textContent=(i+1)+'  '+c.t;
+  b.addEventListener('click',()=>{scrollToPhase(i);closeMenu();});
+  menuItems.appendChild(b);
+});
+const aboutBtn=document.createElement('button');aboutBtn.className='mabout';aboutBtn.type='button';aboutBtn.textContent='What we build →';
+aboutBtn.addEventListener('click',()=>{openDialog();closeMenu();});
+document.getElementById('menu').appendChild(aboutBtn);
+
+const PROJDEF=[{n:'01',loc:'LEMIGAS Gresik'},{n:'02',loc:'LEMIGAS Gresik'},{n:'03',loc:'LEMIGAS Jakarta'},{n:'04',loc:'LEMIGAS Jakarta'},{n:'05',loc:'LEMIGAS Gresik'},{n:'06',loc:'LEMIGAS Jakarta'}];
+const projGrid=document.getElementById('projGrid');
+const lbStage=document.getElementById('lbStage');
+const lightbox=document.getElementById('lightbox');
+const lbCap=document.getElementById('lbCap');
+let lbIndex=0;
+PROJDEF.forEach((p,i)=>{
+  const c=document.createElement('div');c.className='proj-card';c.innerHTML=`<div class="proj-num">${p.n}</div><h3 class="proj-loc">${p.loc}</h3><div class="proj-scope"></div>`;
+  c.addEventListener('click',()=>openLightbox(i));
+  projGrid.appendChild(c);
+  const s=document.createElement('div');s.className='lb-slide';s.dataset.slide=i;s.innerHTML=`<image-slot id="projimg-${p.n}" shape="rounded" radius="4" placeholder="Drop photo — ${p.loc}"></image-slot>`;lbStage.appendChild(s);
+});
+function lbShow(i){lbIndex=(i+PROJDEF.length)%PROJDEF.length;[...lbStage.children].forEach(s=>s.classList.toggle('active',+s.dataset.slide===lbIndex));const p=PROJDEF[lbIndex];lbCap.innerHTML='<b>'+p.n+'</b>'+p.loc+' — '+((T&&T.projects[lbIndex])||'');}
+function openLightbox(i){lbShow(i);lightbox.classList.add('open');document.body.classList.add('lb-open');document.getElementById('lbClose').focus();}
+function closeLightbox(){lightbox.classList.remove('open');document.body.classList.remove('lb-open');}
+document.getElementById('lbClose').addEventListener('click',closeLightbox);
+document.getElementById('lbPrev').addEventListener('click',()=>lbShow(lbIndex-1));
+document.getElementById('lbNext').addEventListener('click',()=>lbShow(lbIndex+1));
+lightbox.addEventListener('click',e=>{if(e.target===lightbox)closeLightbox();});
+addEventListener('keydown',e=>{if(!lightbox.classList.contains('open'))return;if(e.key==='Escape')closeLightbox();else if(e.key==='ArrowLeft')lbShow(lbIndex-1);else if(e.key==='ArrowRight')lbShow(lbIndex+1);});
+
+const svcGrid=document.getElementById('svcGrid');
+['01','02','03'].forEach(n=>{const c=document.createElement('div');c.className='svc-card';c.innerHTML=`<div class="svc-num">${n}</div><h3 class="svc-title"></h3><p class="svc-body"></p>`;svcGrid.appendChild(c);});
+
+const pins=[...document.querySelectorAll('[data-pin]')];
+const captions=[...document.querySelectorAll('[data-cap]')];
+const dots=[...document.querySelectorAll('[data-dot]')];
+const pill=document.getElementById('pill');
+const nextPill=document.getElementById('nextPill');
+const bar=document.getElementById('scrollBar');
+const hint=document.getElementById('scrollHint');
+const menuEl=document.getElementById('menu');
+const backdrop=document.getElementById('backdrop');
+
+let curPhase=-1;
+function setPhase(i){
+  if(i===curPhase)return; curPhase=i;
+  pill.textContent=(i+1)+' · '+PHASES[i].t;
+  nextPill.textContent=i>=N-1?T.ctaStart:T.ctaNext.replace('{n}',i+2);
+  captions.forEach(el=>el.classList.toggle('active',+el.dataset.cap===i));
+  pins.forEach(el=>el.classList.toggle('active',+el.dataset.pinphase===i));
+  dots.forEach(el=>el.classList.toggle('active',+el.dataset.dot===i));
+}
+function scrollToPhase(i){ scrollTo({top:clamp(i,0,N)*innerHeight,behavior:RM?'auto':'smooth'}); }
+function closeMenu(){menuEl.classList.remove('open');}
+function openDialog(){backdrop.classList.add('open');}
+function closeDialog(){backdrop.classList.remove('open');}
+document.getElementById('burger').addEventListener('click',()=>menuEl.classList.toggle('open'));
+document.getElementById('about-link').addEventListener('click',openDialog);
+document.getElementById('dialog-close').addEventListener('click',closeDialog);
+backdrop.addEventListener('click',e=>{if(e.target===backdrop)closeDialog();});
+nextPill.addEventListener('click',()=>scrollToPhase(Math.min(curPhase+1,N)));
+function applyLang(l){
+  lang=l;T=LANG[l];PHASES=T.phases;
+  document.getElementById('about-link').textContent=T.navBuild;
+  document.querySelector('#menu .mhead').textContent=T.menuHead;
+  aboutBtn.textContent=T.menuAbout;
+  [...menuItems.children].forEach((btn,i)=>{btn.textContent=(i+1)+'  '+T.phases[i].t;});
+  captions.forEach(el=>{const i=+el.dataset.cap,c=T.phases[i];
+    el.querySelector('.cap-kicker').textContent=T.phaseWord+' '+c.n;
+    el.querySelector('.cap-title').textContent=c.t;
+    el.querySelector('.cap-body').textContent=c.b;
+    const lis=el.querySelectorAll('.cap-tags li');
+    lis[0].innerHTML='<span></span>'+c.tags[0];lis[1].innerHTML='<span></span>'+c.tags[1];});
+  pins.forEach(el=>{const p=+el.dataset.pinphase,n=+el.dataset.pinN,lab=T.phases[p].tags[n];
+    el.querySelector('.pin-label').innerHTML='<b>'+String(n+1).padStart(2,'0')+'</b> '+lab;el.setAttribute('aria-label',lab);});
+  document.querySelector('.hero-kicker').textContent=T.heroKicker;
+  document.querySelector('.hero-h1').textContent=T.heroH1;
+  document.querySelector('.hero-sub').textContent=T.heroSub;
+  document.getElementById('scrollHint').innerHTML=T.scrollHint+' <span>↓</span>';
+  document.querySelector('.f-kicker').textContent=T.footerKicker;
+  document.querySelector('.f-h2').textContent=T.footerH2;
+  document.querySelector('.f-sub').textContent=T.footerSub;
+  document.querySelector('.f-cta').textContent=T.footerCta;
+  document.querySelector('#dialog .dk').textContent=T.dlgKicker;
+  document.querySelector('#dialog h3').textContent=T.dlgH3;
+  const dps=document.querySelectorAll('#dialog p');dps[0].textContent=T.dlgP1;dps[1].textContent=T.dlgP2;
+  document.getElementById('dialog-close').textContent=T.dlgClose;
+  document.querySelector('.proj-kicker').textContent=T.projKicker;
+  document.querySelector('.proj-h2').textContent=T.projH2;
+  document.querySelectorAll('#projGrid .proj-scope').forEach((el,i)=>{el.textContent=T.projects[i];});
+  if(lightbox.classList.contains('open'))lbShow(lbIndex);
+  document.querySelector('.svc-kicker').textContent=T.svcKicker;
+  document.querySelector('.svc-h2').textContent=T.svcH2;
+  document.querySelectorAll('#svcGrid .svc-card').forEach((c,i)=>{c.querySelector('.svc-title').textContent=T.services[i].t;c.querySelector('.svc-body').textContent=T.services[i].b;});
+  document.getElementById('toolsLabel').textContent=T.toolsLabel;
+  document.getElementById('commitLabel').textContent=T.commitLabel;
+  document.getElementById('toolsChips').innerHTML=T.tools.map(x=>'<span class="chip">'+x+'</span>').join('');
+  document.getElementById('commitChips').innerHTML=T.commits.map(x=>'<span class="chip">'+x+'</span>').join('');
+  document.getElementById('fName').placeholder=T.formName;
+  document.getElementById('fCompany').placeholder=T.formCompany;
+  document.getElementById('fSend').textContent=T.formSend;
+  document.querySelectorAll('#lang button').forEach(btn=>btn.classList.toggle('active',btn.dataset.lang===l));
+  const ph=Math.max(0,curPhase);curPhase=-1;setPhase(ph);
+}
+document.querySelectorAll('#lang button').forEach(btn=>btn.addEventListener('click',()=>applyLang(btn.dataset.lang)));
+applyLang('en');
+const servicesEl=document.getElementById('services');
+function updateChrome(){document.body.classList.toggle('past-diorama',servicesEl.getBoundingClientRect().top<innerHeight*0.45);}
+updateChrome();
+const playBtn=document.getElementById('playBtn');let playing=false,playT;
+function stopPlay(){playing=false;clearTimeout(playT);playBtn.textContent='▶';}
+playBtn.addEventListener('click',()=>{if(playing){stopPlay();return;}playing=true;playBtn.textContent='❚❚';let i=0;const step=()=>{if(!playing)return;scrollToPhase(i);i++;if(i<=N-1)playT=setTimeout(step,2600);else playT=setTimeout(stopPlay,2600);};step();});
+document.getElementById('waForm').addEventListener('submit',e=>{e.preventDefault();const name=document.getElementById('fName').value.trim()||'-';const comp=document.getElementById('fCompany').value.trim();const type=document.getElementById('fType').value;const msg=lang==='id'?`Halo PT EBA KARYA MANDIRI, saya ${name}${comp?' dari '+comp:''} ingin berkonsultasi mengenai proyek ${type}.`:`Hello PT EBA KARYA MANDIRI, I'm ${name}${comp?' from '+comp:''} and I'd like to discuss a ${type} project.`;window.open('https://wa.me/628561217007?text='+encodeURIComponent(msg),'_blank');});
+
+/* ---------- three.js diorama ---------- */
+const canvas=document.getElementById('diorama-canvas');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;
+const scene=new THREE.Scene();
+const cam=new THREE.OrthographicCamera(-1,1,1,-1,-100,100);
+cam.position.set(9.5,7.6,9.5);cam.lookAt(0,1.7,0);
+scene.add(new THREE.HemisphereLight(0x8ea0b8,0x241f18,0.55));
+const key=new THREE.DirectionalLight(0xfff0da,2.35);key.position.set(6.5,10.5,4.5);key.castShadow=true;
+key.shadow.mapSize.set(2048,2048);const shExt=9.5;Object.assign(key.shadow.camera,{left:-shExt,right:shExt,top:shExt,bottom:-shExt,near:1,far:42});key.shadow.bias=-0.0004;key.shadow.camera.updateProjectionMatrix();scene.add(key);
+const fill=new THREE.DirectionalLight(0x9fb4ff,0.5);fill.position.set(-7,6,-5);scene.add(fill);
+const rim=new THREE.DirectionalLight(0xffd9b0,0.55);rim.position.set(-3,4.5,8);scene.add(rim);
+const acc='#b6ff3c';
+const M={
+  pad:new THREE.MeshStandardMaterial({color:0x7d7261,roughness:1}),
+  table:new THREE.MeshStandardMaterial({color:0x393c41,roughness:.95}),
+  concrete:new THREE.MeshStandardMaterial({color:0xa7a399,roughness:.95}),
+  steel:new THREE.MeshStandardMaterial({color:0x8b9099,roughness:.55,metalness:.55}),
+  white:new THREE.MeshStandardMaterial({color:0xdedbd2,roughness:.85}),
+  glass:new THREE.MeshStandardMaterial({color:0x272c33,roughness:.32,metalness:.4}),
+  dark:new THREE.MeshStandardMaterial({color:0x33373d,roughness:.7}),
+  green:new THREE.MeshStandardMaterial({color:new THREE.Color(acc),roughness:.5,emissive:new THREE.Color(acc),emissiveIntensity:.12}),
+  foliage:new THREE.MeshStandardMaterial({color:0x8b937d,roughness:1}),
+  lawn:new THREE.MeshStandardMaterial({color:0x717a67,roughness:1}),
+  asphalt:new THREE.MeshStandardMaterial({color:0x26282c,roughness:.9}),
+  road:new THREE.MeshStandardMaterial({color:0x2d2f33,roughness:1}),
+  car1:new THREE.MeshStandardMaterial({color:0xb9bcc0,roughness:.4,metalness:.3}),
+  car2:new THREE.MeshStandardMaterial({color:0x565b63,roughness:.4,metalness:.3}),
+};
+const box=(w,h,d)=>new THREE.BoxGeometry(w,h,d);
+function mk(geo,mat,x,y,z,cast=true,rec=false){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=rec;return m;}
+function grp(x=0,y=0,z=0){const g=new THREE.Group();g.position.set(x,y,z);return g;}
+const model=new THREE.Group();scene.add(model);
+model.add(mk(new THREE.CylinderGeometry(7.7,7.7,0.6,72),M.table,0,-0.3,0,false,true));
+const assets=[];
+function reg(g,inA,inB,opts){g.__a={inA,inB,outA:opts&&opts.outA,outB:opts&&opts.outB,leave:opts&&opts.leave};assets.push(g);model.add(g);return g;}
+const W=3.8,D=2.8,FH=1.05,FLOORS=4,hW=W/2,hD=D/2;
+
+const pad=grp();pad.add(mk(box(W*2.15,0.25,D*2.15),M.pad,0,0.12,0,false,true));reg(pad,-1,0,{});
+const road=grp();road.add(mk(box(1.6,0.05,4.6),M.road,0,0.03,3.7,false,true));reg(road,-0.6,0,{});
+const stakes=grp();
+for(let i=0;i<9;i++){const a=i/9*Math.PI*2,rx=Math.cos(a)*3.2,rz=Math.sin(a)*2.5;stakes.add(mk(box(0.03,0.5,0.03),M.white,rx,0.25,rz));stakes.add(mk(box(0.18,0.1,0.02),M.green,rx+0.09,0.42,rz));}
+reg(stakes,-0.5,0,{outA:1,outB:1.6});
+const found=grp();found.add(mk(box(W+0.5,0.3,D+0.5),M.concrete,0,0.15,0,true,true));
+const xs=[-hW+0.15,0,hW-0.15],zs=[-hD+0.15,0,hD-0.15];
+xs.forEach(x=>zs.forEach(z=>found.add(mk(box(0.4,0.35,0.4),M.concrete,x,0.32,z))));
+reg(found,0.55,1.15,{});
+const lay=grp(3.4,0,2.0);
+lay.add(mk(box(1.5,0.7,0.7),M.dark,0,0.35,0));
+lay.add(mk(box(1.5,0.7,0.7),M.steel,0,0.35,0.85));
+lay.add(mk(box(1.5,0.7,0.7),M.green,0,1.05,0.42));
+for(let i=0;i<4;i++)lay.add(mk(box(0.5,0.4,0.5),M.white,-1.15,0.2,-0.4+i*0.55));
+reg(lay,0.7,1.35,{outA:3.4,outB:3.9});
+const truck=grp(3.2,0,4.2);
+truck.add(mk(box(2.2,0.25,0.95),M.steel,0,0.5,0));
+truck.add(mk(box(0.85,0.7,0.95),M.dark,0.75,0.6,0));
+truck.add(mk(box(1.2,0.5,0.75),M.green,-0.3,0.85,0));
+const wgeo=new THREE.CylinderGeometry(0.22,0.22,0.18,16);
+[-0.7,0.1,0.8].forEach(px=>[-0.5,0.5].forEach(pz=>{const w=mk(wgeo,M.dark,px,0.22,pz);w.rotation.z=Math.PI/2;truck.add(w);}));
+reg(truck,0.7,1.2,{outA:3.0,outB:3.7,leave:(g,t,k)=>{g.scale.setScalar(Math.max(.0001,t));g.position.set(3.2,0,4.2+k*9);g.visible=t>.003&&k<.999;}});
+const frameG=grp();
+xs.forEach(x=>zs.forEach(z=>frameG.add(mk(box(0.13,FLOORS*FH,0.13),M.steel,x,FLOORS*FH/2,z))));
+for(let f=1;f<=FLOORS;f++){const y=f*FH;frameG.add(mk(box(W,0.12,0.13),M.steel,0,y,hD));frameG.add(mk(box(W,0.12,0.13),M.steel,0,y,-hD));frameG.add(mk(box(0.13,0.12,D),M.steel,hW,y,0));frameG.add(mk(box(0.13,0.12,D),M.steel,-hW,y,0));}
+reg(frameG,1.7,2.35,{});
+const floorsG=grp();
+for(let f=1;f<=FLOORS;f++)floorsG.add(mk(box(W-0.1,0.09,D-0.1),M.concrete,0,f*FH,0));
+reg(floorsG,2.05,2.75,{});
+const crane=grp(3.0,0,-1.6);
+crane.add(mk(box(0.8,0.25,0.8),M.concrete,0,0.12,0,true,true));
+crane.add(mk(box(0.34,6.4,0.34),M.steel,0,3.3,0));
+for(let i=1;i<7;i++)crane.add(mk(box(0.42,0.05,0.42),M.steel,0,i*0.9,0));
+crane.add(mk(box(0.55,0.5,0.6),M.dark,0,6.55,0));
+const jib=grp(0,6.75,0);jib.rotation.y=Math.atan2(1.6,3.0);
+jib.add(mk(box(6.2,0.16,0.2),M.steel,-2.2,0,0));
+jib.add(mk(box(1.8,0.16,0.2),M.steel,1.4,0,0));
+jib.add(mk(box(0.5,0.6,0.7),M.dark,2.1,-0.1,0));
+jib.add(mk(box(4.4,0.05,0.14),M.green,-2.2,0.12,0));
+jib.add(mk(box(0.05,2.8,0.05),M.steel,-3.6,-1.4,0));
+jib.add(mk(box(0.22,0.14,0.22),M.dark,-3.6,-2.8,0));
+crane.add(jib);
+reg(crane,1.6,2.25,{outA:3.3,outB:3.85});
+const scaf=grp(0,0,hD+0.16);
+for(let i=0;i<=5;i++)scaf.add(mk(box(0.05,FLOORS*FH,0.05),M.steel,-hW+i*(W/5),FLOORS*FH/2,0));
+for(let f=0;f<=FLOORS;f++)scaf.add(mk(box(W,0.05,0.05),M.steel,0,f*FH,0));
+scaf.add(mk(box(W,FLOORS*FH,0.02),new THREE.MeshStandardMaterial({color:0x9fb0c0,transparent:true,opacity:0.1,roughness:1}),0,FLOORS*FH/2,-0.06,false));
+reg(scaf,2.5,3.05,{outA:3.55,outB:3.95});
+function facade(g,mat,h,yc){g.add(mk(box(W,h,0.06),mat,0,yc,hD));g.add(mk(box(W,h,0.06),mat,0,yc,-hD));g.add(mk(box(0.06,h,D),mat,hW,yc,0));g.add(mk(box(0.06,h,D),mat,-hW,yc,0));}
+const clad=grp();
+for(let f=0;f<FLOORS;f++)facade(clad,M.white,0.45,f*FH+0.225);
+facade(clad,M.white,0.35,FLOORS*FH+0.12);
+[[-hW,-hD],[hW,-hD],[-hW,hD],[hW,hD]].forEach(([x,z])=>clad.add(mk(box(0.16,FLOORS*FH+0.3,0.16),M.white,x,(FLOORS*FH+0.3)/2,z)));
+reg(clad,2.7,3.45,{});
+const glaz=grp();
+for(let f=0;f<FLOORS;f++)facade(glaz,M.glass,0.58,f*FH+0.74);
+reg(glaz,3.0,3.6,{});
+const roof=grp();
+roof.add(mk(box(W-0.1,0.1,D-0.1),M.dark,0,FLOORS*FH+0.05,0,false,true));
+roof.add(mk(box(0.8,0.4,0.6),M.steel,-0.8,FLOORS*FH+0.3,-0.5));
+roof.add(mk(box(0.6,0.3,0.5),M.steel,0.6,FLOORS*FH+0.25,0.4));
+roof.add(mk(box(1.0,0.06,0.8),M.green,0.4,FLOORS*FH+0.13,-0.6));
+reg(roof,3.2,3.75,{});
+const ent=grp(0,0,hD);
+ent.add(mk(box(1.6,0.08,0.7),M.white,0,0.9,0.5));
+ent.add(mk(box(0.08,0.9,0.08),M.steel,-0.7,0.45,0.75));ent.add(mk(box(0.08,0.9,0.08),M.steel,0.7,0.45,0.75));
+ent.add(mk(box(1.2,0.35,0.06),M.dark,0,1.15,0.2));
+ent.add(mk(box(0.9,0.12,0.07),M.green,-0.1,1.15,0.18));
+reg(ent,3.6,4.0,{});
+const site=grp();
+site.add(mk(box(3.0,0.04,2.2),M.asphalt,3.2,0.05,3.6,false,true));
+for(let i=0;i<5;i++)site.add(mk(box(0.05,0.05,0.9),M.white,2.25+i*0.5,0.08,3.6,false));
+const carMats=[M.car1,M.car2,M.green,M.car1,M.car2];
+for(let i=0;i<5;i++){const c=grp(2.4+i*0.5,0,3.3);c.add(mk(box(0.42,0.28,0.85),carMats[i],0,0.2,0));c.add(mk(box(0.4,0.2,0.5),carMats[i],0,0.42,-0.05));site.add(c);}
+[[-3.4,2.6],[-3.6,-1.2],[3.0,-3.1]].forEach(([x,z])=>site.add(mk(box(1.6,0.03,1.6),M.lawn,x,0.05,z,false,true)));
+[[-3.2,2.2],[-3.7,3.0],[-3.7,-1.6],[-3.2,-0.7],[3.3,-3.0],[2.6,-2.9]].forEach(([x,z])=>{const t=grp(x,0,z);t.add(mk(box(0.07,0.5,0.07),M.dark,0,0.25,0));t.add(mk(new THREE.SphereGeometry(0.34,16,12),M.foliage,0,0.72,0));site.add(t);});
+const fp=grp(-2.7,0,2.4);fp.add(mk(new THREE.CylinderGeometry(0.03,0.03,2.2,12),M.white,0,1.1,0));fp.add(mk(box(0.5,0.32,0.03),M.green,0.27,1.95,0));site.add(fp);
+reg(site,3.55,4.0,{});
+
+const V=new THREE.Vector3();
+const ANCH={
+  survey:new THREE.Vector3(-2.6,0.5,2.1),
+  access:new THREE.Vector3(0,0.25,4.7),
+  found:new THREE.Vector3(-1.3,0.55,-1.1),
+  deliver:new THREE.Vector3(3.4,1.3,2.0),
+  steel:new THREE.Vector3(1.95,3.9,-1.45),
+  crane:new THREE.Vector3(3.0,6.6,-1.6),
+  clad:new THREE.Vector3(-1.95,2.5,0.9),
+  roof:new THREE.Vector3(0.4,4.55,-0.55),
+  land:new THREE.Vector3(-3.4,0.95,2.6),
+  ready:new THREE.Vector3(0,4.35,1.45),
+};
+const PINWIN={survey:{inA:-0.5,inB:0},access:{inA:-0.6,inB:0},found:{inA:0.55,inB:1.15},deliver:{inA:0.7,inB:1.35},steel:{inA:1.7,inB:2.35},crane:{inA:1.6,inB:2.25},clad:{inA:2.7,inB:3.45},roof:{inA:3.2,inB:3.75},land:{inA:3.55,inB:4.0},ready:{inA:3.6,inB:4.0}};
+const mouse={x:0,y:0};
+if(!RM)addEventListener('pointermove',e=>{mouse.x=e.clientX/innerWidth-0.5;mouse.y=e.clientY/innerHeight-0.5;});
+let target=0,cur=0;
+const prog=()=>clamp(scrollY/innerHeight,0,N-1);
+addEventListener('scroll',()=>{target=prog();updateChrome();if(RM)cur=target;},{passive:true});
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);const aspect=w/h;let d=w<680?9.8:w<1180?8.0:7.2;cam.left=-d*aspect;cam.right=d*aspect;cam.top=d;cam.bottom=-d;cam.updateProjectionMatrix();target=prog();if(RM)cur=target;}
+addEventListener('resize',resize);resize();cur=target=prog();
+function updateAssets(p){for(const g of assets){const a=g.__a;const t=ease(clamp((p-a.inA)/(a.inB-a.inA),0,1));let k=0;if(a.outA!=null)k=ease(clamp((p-a.outA)/(a.outB-a.outA),0,1));if(a.leave){a.leave(g,t,k);continue;}const s=t*(1-k);g.visible=s>0.003;g.scale.y=Math.max(0.0001,s);}}
+function updatePins(){const w=innerWidth,h=innerHeight,ph=Math.round(cur);for(const el of pins){const key=el.getAttribute('data-pin');const a=ANCH[key];if(!a)continue;V.copy(a);model.localToWorld(V);V.project(cam);el.style.transform=`translate(${(V.x*.5+.5)*w-6}px,${(-V.y*.5+.5)*h-6}px)`;const win=PINWIN[key];let shown=false;if(win){const t=ease(clamp((cur-win.inA)/(win.inB-win.inA),0,1));let lv=0;if(win.outA!=null)lv=ease(clamp((cur-win.outA)/(win.outB-win.outA),0,1));shown=(+el.dataset.pinphase===ph)&&t*(1-lv)>0.45;}el.style.opacity=shown?'1':'0';el.style.pointerEvents=shown?'auto':'none';}}
+let last=performance.now();let paused=false;let loaded=false;
+function tick(now){requestAnimationFrame(tick);if(paused){renderer.render(scene,cam);last=now;return;}const dt=(now-last)/1000;last=now;const tm=now/1000;
+  if(!RM){cur+=(target-cur)*Math.min(1,dt*3.2);if(Math.abs(target-cur)<0.0008)cur=target;}else cur=target;
+  updateAssets(cur);
+  if(!RM){model.rotation.y=Math.sin(tm*0.25)*0.02+mouse.x*0.05;model.rotation.x=-mouse.y*0.015;}
+  model.updateMatrixWorld();
+  updatePins();
+  bar.style.width=(cur/(N-1)*100)+'%';
+  hint.style.opacity=scrollY>innerHeight*0.35?'0':'0.8';
+  updateChrome();
+  setPhase(Math.round(cur));
+  renderer.render(scene,cam);
+  if(!loaded){loaded=true;const L=document.getElementById('loader');if(L){L.style.opacity='0';setTimeout(()=>{L.style.display='none';},520);}}
+}
+requestAnimationFrame(tick);
+setTimeout(()=>{if(loaded)return;loaded=true;const L=document.getElementById('loader');if(L){L.style.opacity='0';setTimeout(()=>{L.style.display='none';},520);}},4000);
+window.__diorama={scrollToPhase,stats:()=>({tris:renderer.info.render.triangles,calls:renderer.info.render.calls,w:canvas.width,h:canvas.height,children:model.children.length}),
+  renderAt:(p)=>{paused=true;cur=target=p;updateAssets(p);model.rotation.set(0,0,0);model.updateMatrixWorld();updatePins();renderer.render(scene,cam);},
+  resume:()=>{paused=false;}};
+</script>
+</body>
+</html>
